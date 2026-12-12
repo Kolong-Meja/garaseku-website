@@ -82,10 +82,13 @@ class AuthServiceImplTest {
     when(masterUserRepository.existsByVusernameIgnoreCase("faisal_dev")).thenReturn(false);
     when(masterUserRepository.existsByVemailIgnoreCase("faisal@garaseku.co.id")).thenReturn(false);
     when(masterRoleRepository.findByVrolenameIgnoreCase("user")).thenReturn(Optional.of(userRole));
-    when(idGenerator.generate()).thenReturn("user-1");
     when(passwordEncoder.encode("Strong123")).thenReturn("encoded-password");
     when(masterUserRepository.saveAndFlush(any(MasterUser.class)))
-        .thenAnswer(invocation -> invocation.getArgument(0));
+        .thenAnswer(invocation -> {
+          MasterUser saved = invocation.getArgument(0);
+          saved.setVuserid("user-1");
+          return saved;
+        });
     when(jwtAuthenticationHandler.generateAccessToken(any(MasterUser.class))).thenReturn("access-token");
     when(jwtAuthenticationHandler.generateRefreshToken(any(MasterUser.class))).thenReturn("refresh-token");
 
