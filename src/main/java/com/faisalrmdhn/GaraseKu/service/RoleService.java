@@ -8,14 +8,17 @@ import com.faisalrmdhn.GaraseKu.model.dto.payloads.roles.CreateRoleRequest;
 import com.faisalrmdhn.GaraseKu.model.dto.payloads.roles.UpdateRoleRequest;
 import com.faisalrmdhn.GaraseKu.model.dto.responses.ApiResponse;
 
+import jakarta.servlet.http.HttpServletRequest;
+
 public interface RoleService {
   ResponseEntity<ApiResponse> findAll(SearchRequest searchRequest, PaginationRequest paginationRequest);
 
   ResponseEntity<ApiResponse> findById(String vuserid);
 
-  ResponseEntity<ApiResponse> createData(CreateRoleRequest createRoleRequest);
+  ResponseEntity<ApiResponse> createData(HttpServletRequest httpServletRequest, CreateRoleRequest createRoleRequest);
 
-  ResponseEntity<ApiResponse> updateData(UpdateRoleRequest updateRoleRequest, String vroleid);
+  ResponseEntity<ApiResponse> updateData(HttpServletRequest httpServletRequest, UpdateRoleRequest updateRoleRequest,
+      String vroleid);
 
   ResponseEntity<ApiResponse> deleteData(String vroleid);
 }

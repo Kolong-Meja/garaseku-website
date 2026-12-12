@@ -45,9 +45,9 @@ public class RoleController {
   }
 
   @PostMapping("/")
-  public ResponseEntity<ApiResponse> save(
+  public ResponseEntity<ApiResponse> save(HttpServletRequest httpServletRequest,
       @Valid @RequestBody(required = true) CreateRoleRequest createRoleRequest) {
-    return roleService.createData(createRoleRequest);
+    return roleService.createData(httpServletRequest, createRoleRequest);
   }
 
   @PatchMapping("/{id}")
@@ -55,7 +55,7 @@ public class RoleController {
       HttpServletRequest httpServletRequest,
       @PathVariable String id,
       @Valid @RequestBody(required = false) UpdateRoleRequest updateRoleRequest) {
-    return roleService.updateData(updateRoleRequest, id);
+    return roleService.updateData(httpServletRequest, updateRoleRequest, id);
   }
 
   @DeleteMapping("/{id}")

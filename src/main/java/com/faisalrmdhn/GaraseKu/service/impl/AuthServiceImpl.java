@@ -120,7 +120,6 @@ public class AuthServiceImpl implements AuthService {
         .orElseGet(() -> createDefaultRole(now));
 
     MasterUser user = new MasterUser();
-    user.setVuserid(idGenerator.generate());
     user.setVusername(username);
     user.setVemail(email);
     user.setVphonenumber(registerRequest.phoneNumber().trim());

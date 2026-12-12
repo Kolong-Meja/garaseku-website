@@ -6,6 +6,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -30,6 +31,8 @@ import com.faisalrmdhn.GaraseKu.model.dto.responses.PaginationResponse;
 import com.faisalrmdhn.GaraseKu.model.entity.MasterRole;
 import com.faisalrmdhn.GaraseKu.repository.MasterRoleRepository;
 import com.faisalrmdhn.GaraseKu.service.RoleService;
+
+import jakarta.servlet.http.HttpServletRequest;
 
 @Service
 public class RoleServiceImpl implements RoleService {
@@ -81,6 +84,13 @@ public class RoleServiceImpl implements RoleService {
         .toList();
 
     List<MasterRole> rolesWithUsers = masterRoleRepository.findAllWithUsersByVroleidIn(roleIds);
+    if (rolesWithUsers.isEmpty()) {
+      LOGGER.info("No roles with users found");
+      return response(
+          HttpStatus.NOT_FOUND,
+          "No roles with users found",
+          Collections.emptyList());
+    }
 
     Map<String, MasterRole> rolesMap = rolesWithUsers
         .stream()
@@ -116,29 +126,104 @@ public class RoleServiceImpl implements RoleService {
   @Override
   public ResponseEntity<ApiResponse> findById(String vroleid) {
     LOGGER.info("Finding role by ID: {}", vroleid);
-    // TODO Auto-generated method stub
-    throw new UnsupportedOperationException("Unimplemented method 'findById'");
+    Optional<MasterRole> role = masterRoleRepository.findByIdWithUsers(vroleid);
+    if (role == null) {
+      LOGGER.info("Role not found with ID: {}", vroleid);
+      return response(
+          HttpStatus.NOT_FOUND,
+          "Role not found",
+          Collections.emptyList());
+    }
+    LOGGER.info("Role found with ID: {}", vroleid);
+    return response(
+        HttpStatus.OK,
+        "Role found",
+        RoleDTO.fromObject(role.get()));
   }
 
   @Override
-  public ResponseEntity<ApiResponse> createData(CreateRoleRequest createRoleRequest) {
+  public ResponseEntity<ApiResponse> createData(HttpServletRequest httpServletRequest,
+      CreateRoleRequest createRoleRequest) {
     LOGGER.info("Creating new role");
-    // TODO Auto-generated method stub
-    throw new UnsupportedOperationException("Unimplemented method 'createData'");
+    if (createRoleRequest == null) {
+      LOGGER.warn("Create role request is null");
+      return response(
+          HttpStatus.BAD_REQUEST,
+          "Invalid request data",
+          Collections.emptyList());
+    }
+
+    LocalDateTime now = LocalDateTime.now(APPLICATION_ZONE);
+
+    MasterRole masterRole = new MasterRole();
+    masterRole.setVrolename(createRoleRequest.name());
+    masterRole.setVroledesc(createRoleRequest.desc());
+    masterRole.setCreatedBy(httpServletRequest.getUserPrincipal().getName());
+    masterRole.setCreatedAt(now);
+
+    try {
+      masterRoleRepository.saveAndFlush(masterRole);
+    } catch (Exception e) {
+      LOGGER.error("Error occurred while creating role", e);
+      return response(
+          HttpStatus.INTERNAL_SERVER_ERROR,
+          "Error occurred while creating role",
+          Collections.emptyList());
+    }
+    LOGGER.info("Role created successfully with ID: {}", masterRole.getVroleid());
+    return response(HttpStatus.CREATED, "Role created successfully", masterRole);
   }
 
   @Override
-  public ResponseEntity<ApiResponse> updateData(UpdateRoleRequest updateRoleRequest, String vroleid) {
+  public ResponseEntity<ApiResponse> updateData(HttpServletRequest httpServletRequest,
+      UpdateRoleRequest updateRoleRequest, String vroleid) {
     LOGGER.info("Updating role with ID: {}", vroleid);
-    // TODO Auto-generated method stub
-    throw new UnsupportedOperationException("Unimplemented method 'updateData'");
+    Optional<MasterRole> role = masterRoleRepository.findById(vroleid);
+    if (role == null) {
+      LOGGER.info("Role not found with ID: {}", vroleid);
+      return response(
+          HttpStatus.NOT_FOUND,
+          "Role not found",
+          Collections.emptyList());
+    }
+    MasterRole masterRole = role.get();
+    masterRole.setVrolename(updateRoleRequest.name());
+    masterRole.setVroledesc(updateRoleRequest.desc());
+    try {
+      masterRoleRepository.saveAndFlush(masterRole);
+    } catch (Exception e) {
+      LOGGER.error("Error occurred while updating role", e);
+      return response(
+          HttpStatus.INTERNAL_SERVER_ERROR,
+          "Error occurred while updating role",
+          Collections.emptyList());
+    }
+    LOGGER.info("Role updated successfully with ID: {}", masterRole.getVroleid());
+    return response(HttpStatus.OK, "Role updated successfully", masterRole);
   }
 
   @Override
   public ResponseEntity<ApiResponse> deleteData(String vroleid) {
     LOGGER.info("Deleting role with ID: {}", vroleid);
-    // TODO Auto-generated method stub
-    throw new UnsupportedOperationException("Unimplemented method 'deleteData'");
+    Optional<MasterRole> role = masterRoleRepository.findById(vroleid);
+    if (role == null) {
+      LOGGER.info("Role not found with ID: {}", vroleid);
+      return response(
+          HttpStatus.NOT_FOUND,
+          "Role not found",
+          Collections.emptyList());
+    }
+    try {
+      masterRoleRepository.delete(role.get());
+    } catch (Exception e) {
+      LOGGER.error("Error occurred while deleting role", e);
+      return response(
+          HttpStatus.INTERNAL_SERVER_ERROR,
+          "Error occurred while deleting role",
+          Collections.emptyList());
+    }
+    LOGGER.info("Role deleted successfully with ID: {}", vroleid);
+    return response(HttpStatus.OK, "Role deleted successfully", Collections.emptyList());
   }
 
   private ResponseEntity<ApiResponse> response(HttpStatus status, String message, Object resource) {
