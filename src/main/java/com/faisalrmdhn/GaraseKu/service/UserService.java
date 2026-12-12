@@ -8,6 +8,8 @@ import com.faisalrmdhn.GaraseKu.model.dto.payloads.users.UpdateUserPasswordReque
 import com.faisalrmdhn.GaraseKu.model.dto.payloads.users.UpdateUserRequest;
 import com.faisalrmdhn.GaraseKu.model.dto.responses.ApiResponse;
 
+import jakarta.servlet.http.HttpServletRequest;
+
 public interface UserService {
   ResponseEntity<ApiResponse> findAll(SearchRequest searchRequest, PaginationRequest paginationRequest);
 
@@ -35,9 +37,11 @@ public interface UserService {
 
   ResponseEntity<ApiResponse> deleteAllSettings(String vuserid);
 
-  ResponseEntity<ApiResponse> updateData(UpdateUserRequest updateUserRequest, String vuserid);
+  ResponseEntity<ApiResponse> updateData(HttpServletRequest httpServletRequest, UpdateUserRequest updateUserRequest,
+      String vuserid);
 
-  ResponseEntity<ApiResponse> updatePassword(UpdateUserPasswordRequest updateUserPasswordRequest, String vuserid);
+  ResponseEntity<ApiResponse> updatePassword(HttpServletRequest httpServletRequest,
+      UpdateUserPasswordRequest updateUserPasswordRequest, String vuserid);
 
   ResponseEntity<ApiResponse> deleteData(String vuserid);
 }

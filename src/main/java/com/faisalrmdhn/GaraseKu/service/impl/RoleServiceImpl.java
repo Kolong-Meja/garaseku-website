@@ -2,7 +2,6 @@ package com.faisalrmdhn.GaraseKu.service.impl;
 
 import java.time.LocalDateTime;
 import java.time.ZoneId;
-import java.time.format.DateTimeFormatter;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
@@ -31,6 +30,7 @@ import com.faisalrmdhn.GaraseKu.model.dto.responses.PaginationResponse;
 import com.faisalrmdhn.GaraseKu.model.entity.MasterRole;
 import com.faisalrmdhn.GaraseKu.repository.MasterRoleRepository;
 import com.faisalrmdhn.GaraseKu.service.RoleService;
+import com.faisalrmdhn.GaraseKu.util.PagingResponseHelper;
 
 import jakarta.servlet.http.HttpServletRequest;
 
@@ -39,7 +39,6 @@ public class RoleServiceImpl implements RoleService {
 
   private static final Logger LOGGER = LoggerFactory.getLogger(RoleServiceImpl.class);
   private static final ZoneId APPLICATION_ZONE = ZoneId.of("Asia/Jakarta");
-  private static final DateTimeFormatter RESPONSE_TIMESTAMP_FORMAT = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
   private static final int DEFAULT_PAGE = 0;
   private static final int DEFAULT_SIZE = 10;
@@ -72,7 +71,7 @@ public class RoleServiceImpl implements RoleService {
 
     if (rolePage.isEmpty()) {
       LOGGER.info("No roles found");
-      return response(
+      return PagingResponseHelper.response(
           HttpStatus.NOT_FOUND,
           "No roles found",
           Collections.emptyList());
@@ -86,7 +85,7 @@ public class RoleServiceImpl implements RoleService {
     List<MasterRole> rolesWithUsers = masterRoleRepository.findAllWithUsersByVroleidIn(roleIds);
     if (rolesWithUsers.isEmpty()) {
       LOGGER.info("No roles with users found");
-      return response(
+      return PagingResponseHelper.response(
           HttpStatus.NOT_FOUND,
           "No roles with users found",
           Collections.emptyList());
@@ -117,7 +116,7 @@ public class RoleServiceImpl implements RoleService {
         rolePage.getNumberOfElements(),
         rolePage.getNumber(),
         rolePage.getTotalPages());
-    return response(
+    return PagingResponseHelper.response(
         HttpStatus.OK,
         "Roles found",
         paginationResponse);
@@ -129,13 +128,13 @@ public class RoleServiceImpl implements RoleService {
     Optional<MasterRole> role = masterRoleRepository.findByIdWithUsers(vroleid);
     if (role == null) {
       LOGGER.info("Role not found with ID: {}", vroleid);
-      return response(
+      return PagingResponseHelper.response(
           HttpStatus.NOT_FOUND,
           "Role not found",
           Collections.emptyList());
     }
     LOGGER.info("Role found with ID: {}", vroleid);
-    return response(
+    return PagingResponseHelper.response(
         HttpStatus.OK,
         "Role found",
         RoleDTO.fromObject(role.get()));
@@ -147,7 +146,7 @@ public class RoleServiceImpl implements RoleService {
     LOGGER.info("Creating new role");
     if (createRoleRequest == null) {
       LOGGER.warn("Create role request is null");
-      return response(
+      return PagingResponseHelper.response(
           HttpStatus.BAD_REQUEST,
           "Invalid request data",
           Collections.emptyList());
@@ -165,13 +164,13 @@ public class RoleServiceImpl implements RoleService {
       masterRoleRepository.saveAndFlush(masterRole);
     } catch (Exception e) {
       LOGGER.error("Error occurred while creating role", e);
-      return response(
+      return PagingResponseHelper.response(
           HttpStatus.INTERNAL_SERVER_ERROR,
           "Error occurred while creating role",
           Collections.emptyList());
     }
     LOGGER.info("Role created successfully with ID: {}", masterRole.getVroleid());
-    return response(HttpStatus.CREATED, "Role created successfully", masterRole);
+    return PagingResponseHelper.response(HttpStatus.CREATED, "Role created successfully", masterRole);
   }
 
   @Override
@@ -181,7 +180,7 @@ public class RoleServiceImpl implements RoleService {
     Optional<MasterRole> role = masterRoleRepository.findById(vroleid);
     if (role == null) {
       LOGGER.info("Role not found with ID: {}", vroleid);
-      return response(
+      return PagingResponseHelper.response(
           HttpStatus.NOT_FOUND,
           "Role not found",
           Collections.emptyList());
@@ -193,13 +192,13 @@ public class RoleServiceImpl implements RoleService {
       masterRoleRepository.saveAndFlush(masterRole);
     } catch (Exception e) {
       LOGGER.error("Error occurred while updating role", e);
-      return response(
+      return PagingResponseHelper.response(
           HttpStatus.INTERNAL_SERVER_ERROR,
           "Error occurred while updating role",
           Collections.emptyList());
     }
     LOGGER.info("Role updated successfully with ID: {}", masterRole.getVroleid());
-    return response(HttpStatus.OK, "Role updated successfully", masterRole);
+    return PagingResponseHelper.response(HttpStatus.OK, "Role updated successfully", masterRole);
   }
 
   @Override
@@ -208,7 +207,7 @@ public class RoleServiceImpl implements RoleService {
     Optional<MasterRole> role = masterRoleRepository.findById(vroleid);
     if (role == null) {
       LOGGER.info("Role not found with ID: {}", vroleid);
-      return response(
+      return PagingResponseHelper.response(
           HttpStatus.NOT_FOUND,
           "Role not found",
           Collections.emptyList());
@@ -217,23 +216,13 @@ public class RoleServiceImpl implements RoleService {
       masterRoleRepository.delete(role.get());
     } catch (Exception e) {
       LOGGER.error("Error occurred while deleting role", e);
-      return response(
+      return PagingResponseHelper.response(
           HttpStatus.INTERNAL_SERVER_ERROR,
           "Error occurred while deleting role",
           Collections.emptyList());
     }
     LOGGER.info("Role deleted successfully with ID: {}", vroleid);
-    return response(HttpStatus.OK, "Role deleted successfully", Collections.emptyList());
-  }
-
-  private ResponseEntity<ApiResponse> response(HttpStatus status, String message, Object resource) {
-    ApiResponse body = new ApiResponse(
-        status.value(),
-        status.is2xxSuccessful(),
-        message,
-        LocalDateTime.now(APPLICATION_ZONE).format(RESPONSE_TIMESTAMP_FORMAT),
-        resource);
-    return ResponseEntity.status(status).body(body);
+    return PagingResponseHelper.response(HttpStatus.OK, "Role deleted successfully", Collections.emptyList());
   }
 
   private Pageable buildPageable(PaginationRequest paginationRequest) {
