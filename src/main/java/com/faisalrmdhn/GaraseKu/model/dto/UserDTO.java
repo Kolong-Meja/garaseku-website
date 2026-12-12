@@ -3,13 +3,14 @@ package com.faisalrmdhn.GaraseKu.model.dto;
 import java.util.List;
 
 import com.faisalrmdhn.GaraseKu.model.entity.MasterUser;
+import com.fasterxml.jackson.annotation.JsonInclude;
 
 public record UserDTO(String id,
     String username,
     String email,
     String phoneNumber,
     String fullname,
-    List<RoleDTO> roles) {
+    @JsonInclude(JsonInclude.Include.NON_NULL) List<RoleDTO> roles) {
   public UserDTO(String id,
       String username,
       String email,
