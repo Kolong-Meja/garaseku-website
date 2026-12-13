@@ -69,7 +69,7 @@ public class AuthServiceImpl implements AuthService {
   public ResponseEntity<ApiResponse> login(LoginRequest loginRequest) {
     LOGGER.info("[GARASEKU LOG]: Attempting login.");
     String email = normalizeEmail(loginRequest.email());
-    MasterUser user = masterUserRepository.findByEmail(email)
+    MasterUser user = masterUserRepository.findByVemail(email)
         .orElseThrow(() -> new UnauthorizedException("Invalid email or password."));
 
     if (!passwordEncoder.matches(loginRequest.password(), user.getPassword())) {
@@ -92,7 +92,7 @@ public class AuthServiceImpl implements AuthService {
       throw new UnauthorizedException("Authentication is required.");
     }
 
-    MasterUser user = masterUserRepository.findByEmailWithProfile(request.getUserPrincipal().getName())
+    MasterUser user = masterUserRepository.findByVemailWithProfile(request.getUserPrincipal().getName())
         .orElseThrow(() -> new UnauthorizedException("Authenticated user no longer exists."));
 
     LOGGER.info("[GARASEKU LOG]: Authenticated user retrieved successfully.");
@@ -146,7 +146,7 @@ public class AuthServiceImpl implements AuthService {
     LOGGER.info("[GARASEKU LOG]: Attempting to refresh token.");
     String refreshToken = refreshTokenRequest.refreshToken().trim();
     String email = jwtAuthenticationHandler.extractUsername(refreshToken);
-    MasterUser user = masterUserRepository.findByEmail(email)
+    MasterUser user = masterUserRepository.findByVemail(email)
         .orElseThrow(() -> new UnauthorizedException("Invalid or expired refresh token."));
 
     if (!jwtAuthenticationHandler.isRefreshTokenValid(refreshToken, user)) {

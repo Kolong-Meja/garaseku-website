@@ -15,6 +15,8 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 
 import com.faisalrmdhn.GaraseKu.repository.MasterUserRepository;
 import com.faisalrmdhn.GaraseKu.security.JwtAuthenticationFilter;
+import com.faisalrmdhn.GaraseKu.security.RestAccessDeniedHandler;
+import com.faisalrmdhn.GaraseKu.security.RestAuthenticationEntryPoint;
 
 @Configuration
 @EnableWebSecurity
@@ -28,16 +30,21 @@ public class SecurityConfig {
 
   @Bean
   public UserDetailsService userDetailsService(MasterUserRepository masterUserRepository) {
-    return email -> masterUserRepository.findByEmail(email)
+    return email -> masterUserRepository.findByVemail(email)
         .orElseThrow(() -> new UsernameNotFoundException("User was not found."));
   }
 
   @Bean
   public SecurityFilterChain securityFilterChain(
       HttpSecurity httpSecurity,
-      JwtAuthenticationFilter jwtAuthenticationFilter) throws Exception {
+      JwtAuthenticationFilter jwtAuthenticationFilter,
+      RestAuthenticationEntryPoint authenticationEntryPoint,
+      RestAccessDeniedHandler accessDeniedHandler) throws Exception {
     return httpSecurity.csrf(csrf -> csrf.disable())
         .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+        .exceptionHandling(exception -> exception
+            .authenticationEntryPoint(authenticationEntryPoint)
+            .accessDeniedHandler(accessDeniedHandler))
         .authorizeHttpRequests(authorize -> authorize
             .requestMatchers(
                 "/",

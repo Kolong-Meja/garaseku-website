@@ -27,16 +27,6 @@ public interface UserService {
 
   boolean emailExists(String vemail);
 
-  ResponseEntity<ApiResponse> findSettingsByUserId(String vuserid);
-
-  ResponseEntity<ApiResponse> findSetting(String vuserid, String vsettingkey);
-
-  ResponseEntity<ApiResponse> upsertSetting(String vuserid, String vsettingkey, String vsettingvalue);
-
-  ResponseEntity<ApiResponse> deleteSetting(String vuserid, String vsettingkey);
-
-  ResponseEntity<ApiResponse> deleteAllSettings(String vuserid);
-
   ResponseEntity<ApiResponse> updateData(HttpServletRequest httpServletRequest, UpdateUserRequest updateUserRequest,
       String vuserid);
 

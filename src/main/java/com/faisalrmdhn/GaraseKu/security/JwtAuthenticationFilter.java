@@ -5,10 +5,11 @@ import java.io.IOException;
 import org.jspecify.annotations.NonNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.http.HttpStatus;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.security.web.authentication.WebAuthenticationDetailsSource;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
@@ -22,14 +23,17 @@ import jakarta.servlet.http.HttpServletResponse;
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
   private final UserDetailsService userDetailsService;
   private final JwtAuthenticationHandler jwtAuthenticationHandler;
+  private final AuthenticationEntryPoint authenticationEntryPoint;
 
   private static final Logger LOGGER = LoggerFactory.getLogger(JwtAuthenticationFilter.class);
 
   public JwtAuthenticationFilter(
       UserDetailsService userDetailsService,
-      JwtAuthenticationHandler jwtAuthenticationHandler) {
+      JwtAuthenticationHandler jwtAuthenticationHandler,
+      AuthenticationEntryPoint authenticationEntryPoint) {
     this.userDetailsService = userDetailsService;
     this.jwtAuthenticationHandler = jwtAuthenticationHandler;
+    this.authenticationEntryPoint = authenticationEntryPoint;
   }
 
   @Override
@@ -54,7 +58,8 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
         if (!jwtAuthenticationHandler.isTokenValid(jwt, userDetails)) {
           LOGGER.warn("[GARASEKU LOG]: Invalid or expired access token for user: {}", userEmail);
-          response.sendError(HttpStatus.UNAUTHORIZED.value(), "Invalid or expired access token.");
+          authenticationEntryPoint.commence(request, response,
+              new BadCredentialsException("Invalid or expired access token."));
           return;
         }
 
@@ -66,7 +71,8 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     } catch (RuntimeException exception) {
       SecurityContextHolder.clearContext();
       LOGGER.warn("[GARASEKU LOG]: Access token validation failed.", exception);
-      response.sendError(HttpStatus.UNAUTHORIZED.value(), "Invalid or expired access token.");
+      authenticationEntryPoint.commence(request, response,
+          new BadCredentialsException("Invalid or expired access token.", exception));
       return;
     }
     filterChain.doFilter(request, response);

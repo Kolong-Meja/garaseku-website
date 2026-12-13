@@ -121,7 +121,7 @@ class AuthServiceImplTest {
   @Test
   void loginRejectsInvalidPasswordWithoutLeakingWhichCredentialFailed() {
     MasterUser user = user();
-    when(masterUserRepository.findByEmail("faisal@garaseku.co.id")).thenReturn(Optional.of(user));
+    when(masterUserRepository.findByVemail("faisal@garaseku.co.id")).thenReturn(Optional.of(user));
     when(passwordEncoder.matches("Wrong123", "encoded-password")).thenReturn(false);
 
     UnauthorizedException exception = assertThrows(
@@ -136,7 +136,7 @@ class AuthServiceImplTest {
     MasterUser user = user();
     Principal principal = () -> "faisal@garaseku.co.id";
     when(request.getUserPrincipal()).thenReturn(principal);
-    when(masterUserRepository.findByEmailWithProfile("faisal@garaseku.co.id"))
+    when(masterUserRepository.findByVemailWithProfile("faisal@garaseku.co.id"))
         .thenReturn(Optional.of(user));
 
     var response = authService.me(request);
@@ -152,7 +152,7 @@ class AuthServiceImplTest {
     MasterUser user = user();
     when(jwtAuthenticationHandler.extractUsername("valid-refresh-token"))
         .thenReturn("faisal@garaseku.co.id");
-    when(masterUserRepository.findByEmail("faisal@garaseku.co.id")).thenReturn(Optional.of(user));
+    when(masterUserRepository.findByVemail("faisal@garaseku.co.id")).thenReturn(Optional.of(user));
     when(jwtAuthenticationHandler.isRefreshTokenValid("valid-refresh-token", user)).thenReturn(true);
     when(jwtAuthenticationHandler.generateAccessToken(user)).thenReturn("new-access-token");
     when(jwtAuthenticationHandler.generateRefreshToken(user)).thenReturn("new-refresh-token");
