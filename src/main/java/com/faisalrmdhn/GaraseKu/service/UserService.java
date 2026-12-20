@@ -4,6 +4,7 @@ import org.springframework.http.ResponseEntity;
 
 import com.faisalrmdhn.GaraseKu.model.dto.payloads.PaginationRequest;
 import com.faisalrmdhn.GaraseKu.model.dto.payloads.SearchRequest;
+import com.faisalrmdhn.GaraseKu.model.dto.payloads.users.CreateUserRequest;
 import com.faisalrmdhn.GaraseKu.model.dto.payloads.users.UpdateUserPasswordRequest;
 import com.faisalrmdhn.GaraseKu.model.dto.payloads.users.UpdateUserRequest;
 import com.faisalrmdhn.GaraseKu.model.dto.responses.ApiResponse;
@@ -27,6 +28,8 @@ public interface UserService {
 
   boolean emailExists(String vemail);
 
+  ResponseEntity<ApiResponse> createData(HttpServletRequest httpServletRequest, CreateUserRequest createUserRequest);
+
   ResponseEntity<ApiResponse> updateData(HttpServletRequest httpServletRequest, UpdateUserRequest updateUserRequest,
       String vuserid);
 
@@ -34,4 +37,6 @@ public interface UserService {
       UpdateUserPasswordRequest updateUserPasswordRequest, String vuserid);
 
   ResponseEntity<ApiResponse> deleteData(String vuserid);
+
+  ResponseEntity<ApiResponse> softDeleteData(HttpServletRequest httpServletRequest, String vuserid);
 }

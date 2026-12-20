@@ -17,7 +17,8 @@ public interface MasterUserRepository extends JpaRepository<MasterUser, String> 
   @Query(value = """
       SELECT u
       FROM MasterUser u
-      WHERE
+      WHERE u.deletedAt IS NULL
+        AND (
           LOWER(u.vusername) LIKE LOWER(CONCAT('%', :query, '%'))
           OR LOWER(u.vemail) LIKE LOWER(CONCAT('%', :query, '%'))
           OR LOWER(COALESCE(u.vphonenumber, '')) LIKE LOWER(CONCAT('%', :query, '%'))
@@ -28,10 +29,12 @@ public interface MasterUserRepository extends JpaRepository<MasterUser, String> 
               WHERE LOWER(r.vrolename) LIKE LOWER(CONCAT('%', :query, '%'))
                  OR LOWER(COALESCE(r.vroledesc, '')) LIKE LOWER(CONCAT('%', :query, '%'))
           )
+        )
       """, countQuery = """
       SELECT COUNT(u)
       FROM MasterUser u
-      WHERE
+      WHERE u.deletedAt IS NULL
+        AND (
           LOWER(u.vusername) LIKE LOWER(CONCAT('%', :query, '%'))
           OR LOWER(u.vemail) LIKE LOWER(CONCAT('%', :query, '%'))
           OR LOWER(COALESCE(u.vphonenumber, '')) LIKE LOWER(CONCAT('%', :query, '%'))
@@ -42,6 +45,7 @@ public interface MasterUserRepository extends JpaRepository<MasterUser, String> 
               WHERE LOWER(r.vrolename) LIKE LOWER(CONCAT('%', :query, '%'))
                  OR LOWER(COALESCE(r.vroledesc, '')) LIKE LOWER(CONCAT('%', :query, '%'))
           )
+        )
       """)
   Page<MasterUser> searchUsers(@Param("query") String query, Pageable pageable);
 

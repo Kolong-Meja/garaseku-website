@@ -16,7 +16,8 @@ public interface MasterRoleRepository extends JpaRepository<MasterRole, String> 
   @Query(value = """
       SELECT r
       FROM MasterRole r
-      WHERE
+      WHERE r.deletedAt IS NULL
+        AND (
           LOWER(r.vrolename) LIKE LOWER(CONCAT('%', :query, '%'))
           OR LOWER(COALESCE(r.vroledesc, '')) LIKE LOWER(CONCAT('%', :query, '%'))
           OR EXISTS (
@@ -33,7 +34,8 @@ public interface MasterRoleRepository extends JpaRepository<MasterRole, String> 
       """, countQuery = """
       SELECT COUNT(r)
       FROM MasterRole r
-      WHERE
+      WHERE r.deletedAt IS NULL
+        AND (
           LOWER(r.vrolename) LIKE LOWER(CONCAT('%', :query, '%'))
           OR LOWER(COALESCE(r.vroledesc, '')) LIKE LOWER(CONCAT('%', :query, '%'))
           OR EXISTS (

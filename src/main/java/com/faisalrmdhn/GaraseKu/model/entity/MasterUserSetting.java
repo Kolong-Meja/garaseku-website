@@ -50,8 +50,9 @@ public class MasterUserSetting extends DefaultEntity {
   }
 
   public MasterUserSetting(String createdBy, LocalDateTime createdAt, String updatedBy, LocalDateTime updatedAt,
+      String deletedBy, LocalDateTime deletedAt,
       String vusersettingid, MasterUser masterUser, String vsettingkey, String vsettingvalue) {
-    super(createdBy, createdAt, updatedBy, updatedAt);
+    super(createdBy, createdAt, updatedBy, updatedAt, deletedBy, deletedAt);
     this.vusersettingid = vusersettingid;
     this.masterUser = masterUser;
     this.vsettingkey = vsettingkey;

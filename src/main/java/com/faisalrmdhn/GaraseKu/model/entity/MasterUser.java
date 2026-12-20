@@ -78,9 +78,10 @@ public class MasterUser extends DefaultEntity implements UserDetails {
   }
 
   public MasterUser(String createdBy, LocalDateTime createdAt, String updatedBy, LocalDateTime updatedAt,
+      String deletedBy, LocalDateTime deletedAt,
       String vuserid, String vusername, String vemail, String vphonenumber, String vpassword,
       String vfullname, Set<MasterRole> roles) {
-    super(createdBy, createdAt, updatedBy, updatedAt);
+    super(createdBy, createdAt, updatedBy, updatedAt, deletedBy, deletedAt);
     this.vuserid = vuserid;
     this.vusername = vusername;
     this.vemail = vemail;

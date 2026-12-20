@@ -19,14 +19,23 @@ public class DefaultEntity {
   @Column(name = "updated_at", nullable = true)
   private LocalDateTime updatedAt;
 
+  @Column(name = "deleted_by", nullable = true)
+  private String deletedBy;
+
+  @Column(name = "deleted_at", nullable = true)
+  private LocalDateTime deletedAt;
+
   public DefaultEntity() {
   }
 
-  public DefaultEntity(String createdBy, LocalDateTime createdAt, String updatedBy, LocalDateTime updatedAt) {
+  public DefaultEntity(String createdBy, LocalDateTime createdAt, String updatedBy, LocalDateTime updatedAt,
+      String deletedBy, LocalDateTime deletedAt) {
     this.createdBy = createdBy;
     this.createdAt = createdAt;
     this.updatedBy = updatedBy;
     this.updatedAt = updatedAt;
+    this.deletedBy = deletedBy;
+    this.deletedAt = deletedAt;
   }
 
   public String getCreatedBy() {
@@ -59,6 +68,22 @@ public class DefaultEntity {
 
   public void setUpdatedAt(LocalDateTime updatedAt) {
     this.updatedAt = updatedAt;
+  }
+
+  public String getDeletedBy() {
+    return deletedBy;
+  }
+
+  public void setDeletedBy(String deletedBy) {
+    this.deletedBy = deletedBy;
+  }
+
+  public LocalDateTime getDeletedAt() {
+    return deletedAt;
+  }
+
+  public void setDeletedAt(LocalDateTime deletedAt) {
+    this.deletedAt = deletedAt;
   }
 
 }

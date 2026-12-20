@@ -225,6 +225,33 @@ public class RoleServiceImpl implements RoleService {
     return PagingResponseHelper.response(HttpStatus.OK, "Role deleted successfully", Collections.emptyList());
   }
 
+  @Override
+  public ResponseEntity<ApiResponse> softDeleteData(HttpServletRequest httpServletRequest, String vroleid) {
+    LOGGER.info("Soft deleting role with ID: {}", vroleid);
+    Optional<MasterRole> role = masterRoleRepository.findById(vroleid);
+    if (role == null) {
+      LOGGER.info("Role not found with ID: {}", vroleid);
+      return PagingResponseHelper.response(
+          HttpStatus.NOT_FOUND,
+          "Role not found",
+          Collections.emptyList());
+    }
+    MasterRole masterRole = role.get();
+    masterRole.setDeletedBy(httpServletRequest.getUserPrincipal().getName());
+    masterRole.setDeletedAt(LocalDateTime.now(APPLICATION_ZONE));
+    try {
+      masterRoleRepository.saveAndFlush(masterRole);
+    } catch (Exception e) {
+      LOGGER.error("Error occurred while soft deleting role", e);
+      return PagingResponseHelper.response(
+          HttpStatus.INTERNAL_SERVER_ERROR,
+          "Error occurred while soft deleting role",
+          Collections.emptyList());
+    }
+    LOGGER.info("Role soft deleted successfully with ID: {}", vroleid);
+    return PagingResponseHelper.response(HttpStatus.OK, "Role soft deleted successfully", Collections.emptyList());
+  }
+
   private Pageable buildPageable(PaginationRequest paginationRequest) {
     int page = paginationRequest.page() == null
         ? DEFAULT_PAGE

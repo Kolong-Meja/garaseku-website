@@ -47,8 +47,9 @@ public class MasterRole extends DefaultEntity {
   }
 
   public MasterRole(String createdBy, LocalDateTime createdAt, String updatedBy, LocalDateTime updatedAt,
+      String deletedBy, LocalDateTime deletedAt,
       String vroleid, String vrolename, String vroledesc, Set<MasterUser> users) {
-    super(createdBy, createdAt, updatedBy, updatedAt);
+    super(createdBy, createdAt, updatedBy, updatedAt, deletedBy, deletedAt);
     this.vroleid = vroleid;
     this.vrolename = vrolename;
     this.vroledesc = vroledesc;

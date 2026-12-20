@@ -59,7 +59,7 @@ public class RoleController {
   }
 
   @DeleteMapping("/{id}")
-  public ResponseEntity<ApiResponse> delete(@PathVariable String id) {
-    return roleService.deleteData(id);
+  public ResponseEntity<ApiResponse> delete(HttpServletRequest httpServletRequest, @PathVariable String id) {
+    return roleService.softDeleteData(httpServletRequest, id);
   }
 }

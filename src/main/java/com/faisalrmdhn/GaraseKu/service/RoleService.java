@@ -21,4 +21,6 @@ public interface RoleService {
       String vroleid);
 
   ResponseEntity<ApiResponse> deleteData(String vroleid);
+
+  ResponseEntity<ApiResponse> softDeleteData(HttpServletRequest httpServletRequest, String vroleid);
 }

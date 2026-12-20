@@ -24,6 +24,7 @@ import org.springframework.stereotype.Service;
 import com.faisalrmdhn.GaraseKu.model.dto.UserDTO;
 import com.faisalrmdhn.GaraseKu.model.dto.payloads.PaginationRequest;
 import com.faisalrmdhn.GaraseKu.model.dto.payloads.SearchRequest;
+import com.faisalrmdhn.GaraseKu.model.dto.payloads.users.CreateUserRequest;
 import com.faisalrmdhn.GaraseKu.model.dto.payloads.users.UpdateUserPasswordRequest;
 import com.faisalrmdhn.GaraseKu.model.dto.payloads.users.UpdateUserRequest;
 import com.faisalrmdhn.GaraseKu.model.dto.responses.ApiResponse;
@@ -56,30 +57,6 @@ public class UserServiceImpl implements UserService {
   public UserServiceImpl(MasterUserRepository masterUserRepository, PasswordEncoder passwordEncoder) {
     this.masterUserRepository = masterUserRepository;
     this.passwordEncoder = passwordEncoder;
-  }
-
-  @Override
-  public ResponseEntity<ApiResponse> deleteData(String vuserid) {
-    LOGGER.info("Deleting user with ID: {}", vuserid);
-    Optional<MasterUser> user = masterUserRepository.findById(vuserid);
-    if (user == null) {
-      LOGGER.info("User not found with ID: {}", vuserid);
-      return PagingResponseHelper.response(
-          HttpStatus.NOT_FOUND,
-          "User not found",
-          Collections.emptyList());
-    }
-    try {
-      masterUserRepository.delete(user.get());
-    } catch (Exception e) {
-      LOGGER.error("Error occurred while deleting user", e);
-      return PagingResponseHelper.response(
-          HttpStatus.INTERNAL_SERVER_ERROR,
-          "Error occurred while deleting user",
-          Collections.emptyList());
-    }
-    LOGGER.info("User deleted successfully with ID: {}", vuserid);
-    return PagingResponseHelper.response(HttpStatus.OK, "User deleted successfully", Collections.emptyList());
   }
 
   @Override
@@ -230,6 +207,52 @@ public class UserServiceImpl implements UserService {
   }
 
   @Override
+  public ResponseEntity<ApiResponse> createData(HttpServletRequest httpServletRequest,
+      CreateUserRequest createUserRequest) {
+    LOGGER.info("Creating new user with username: {}", createUserRequest.username());
+    if (usernameExists(createUserRequest.username())) {
+      LOGGER.info("Username already exists: {}", createUserRequest.username());
+      return PagingResponseHelper.response(
+          HttpStatus.BAD_REQUEST,
+          "Username already exists",
+          Collections.emptyList());
+    }
+
+    if (emailExists(createUserRequest.email())) {
+      LOGGER.info("Email already exists: {}", createUserRequest.email());
+      return PagingResponseHelper.response(
+          HttpStatus.BAD_REQUEST,
+          "Email already exists",
+          Collections.emptyList());
+    }
+
+    LocalDateTime now = LocalDateTime.now(APPLICATION_ZONE);
+
+    MasterUser masterUser = new MasterUser();
+    masterUser.setVusername(createUserRequest.username());
+    masterUser.setVemail(createUserRequest.email());
+    masterUser.setVphonenumber(createUserRequest.phoneNumber());
+    masterUser.setVpassword(passwordEncoder.encode(createUserRequest.password()));
+    masterUser.setVfullname(createUserRequest.fullname());
+    masterUser.setCreatedAt(now);
+    masterUser.setCreatedBy(httpServletRequest.getUserPrincipal().getName());
+
+    try {
+      masterUserRepository.saveAndFlush(masterUser);
+    } catch (Exception e) {
+      LOGGER.error("Error occurred while creating user", e);
+      return PagingResponseHelper.response(
+          HttpStatus.INTERNAL_SERVER_ERROR,
+          "Error occurred while creating user",
+          Collections.emptyList());
+    }
+
+    LOGGER.info("New user created successfully with ID: {}", masterUser.getVuserid());
+    return PagingResponseHelper.response(HttpStatus.CREATED, "New user created successfully",
+        UserDTO.fromObject(masterUser));
+  }
+
+  @Override
   public ResponseEntity<ApiResponse> updateData(HttpServletRequest httpServletRequest,
       UpdateUserRequest updateUserRequest, String vuserid) {
     LOGGER.info("Updating user with ID: {}", vuserid);
@@ -263,7 +286,7 @@ public class UserServiceImpl implements UserService {
     }
 
     LOGGER.info("User updated successfully with ID: {}", masterUser.getVuserid());
-    return PagingResponseHelper.response(HttpStatus.OK, "User updated successfully", masterUser);
+    return PagingResponseHelper.response(HttpStatus.OK, "User updated successfully", UserDTO.fromObject(masterUser));
   }
 
   @Override
@@ -322,7 +345,59 @@ public class UserServiceImpl implements UserService {
     }
 
     LOGGER.info("User password updated successfully with ID: {}", masterUser.getVuserid());
-    return PagingResponseHelper.response(HttpStatus.OK, "User password updated successfully", masterUser);
+    return PagingResponseHelper.response(HttpStatus.OK, "User password updated successfully",
+        UserDTO.fromObject(masterUser));
+  }
+
+  @Override
+  public ResponseEntity<ApiResponse> deleteData(String vuserid) {
+    LOGGER.info("Deleting user with ID: {}", vuserid);
+    Optional<MasterUser> user = masterUserRepository.findById(vuserid);
+    if (user == null) {
+      LOGGER.info("User not found with ID: {}", vuserid);
+      return PagingResponseHelper.response(
+          HttpStatus.NOT_FOUND,
+          "User not found",
+          Collections.emptyList());
+    }
+    try {
+      masterUserRepository.delete(user.get());
+    } catch (Exception e) {
+      LOGGER.error("Error occurred while deleting user", e);
+      return PagingResponseHelper.response(
+          HttpStatus.INTERNAL_SERVER_ERROR,
+          "Error occurred while deleting user",
+          Collections.emptyList());
+    }
+    LOGGER.info("User deleted successfully with ID: {}", vuserid);
+    return PagingResponseHelper.response(HttpStatus.OK, "User deleted successfully", Collections.emptyList());
+  }
+
+  @Override
+  public ResponseEntity<ApiResponse> softDeleteData(HttpServletRequest httpServletRequest, String vuserid) {
+    LOGGER.info("Soft deleting user with ID: {}", vuserid);
+    Optional<MasterUser> user = masterUserRepository.findById(vuserid);
+    if (user == null) {
+      LOGGER.info("User not found with ID: {}", vuserid);
+      return PagingResponseHelper.response(
+          HttpStatus.NOT_FOUND,
+          "User not found",
+          Collections.emptyList());
+    }
+    try {
+      MasterUser masterUser = user.get();
+      masterUser.setDeletedBy(httpServletRequest.getUserPrincipal().getName());
+      masterUser.setDeletedAt(LocalDateTime.now(APPLICATION_ZONE));
+      masterUserRepository.saveAndFlush(masterUser);
+    } catch (Exception e) {
+      LOGGER.error("Error occurred while soft deleting user", e);
+      return PagingResponseHelper.response(
+          HttpStatus.INTERNAL_SERVER_ERROR,
+          "Error occurred while soft deleting user",
+          Collections.emptyList());
+    }
+    LOGGER.info("User soft deleted successfully with ID: {}", vuserid);
+    return PagingResponseHelper.response(HttpStatus.OK, "User soft deleted successfully", Collections.emptyList());
   }
 
   @Override

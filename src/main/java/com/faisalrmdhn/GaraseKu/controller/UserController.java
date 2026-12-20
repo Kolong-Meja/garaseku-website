@@ -57,7 +57,7 @@ public class UserController {
   }
 
   @DeleteMapping("/{id}")
-  public ResponseEntity<ApiResponse> delete(@PathVariable String id) {
-    return userService.deleteData(id);
+  public ResponseEntity<ApiResponse> delete(HttpServletRequest httpServletRequest, @PathVariable String id) {
+    return userService.softDeleteData(httpServletRequest, id);
   }
 }
