@@ -12,6 +12,10 @@ CREATE TABLE
       updated_at TIMESTAMP
     WITH
       TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+      deleted_by VARCHAR(100) NULL,
+      deleted_at TIMESTAMP
+    WITH
+      TIME ZONE NULL,
       CONSTRAINT uk_master_user_settings_user_key UNIQUE (vuserid, vsettingkey),
       CONSTRAINT fk_master_user_settings_user FOREIGN KEY (vuserid) REFERENCES master_users (vuserid) ON DELETE CASCADE
   );

@@ -31,6 +31,7 @@ public interface MasterRoleRepository extends JpaRepository<MasterRole, String> 
                   OR LOWER(COALESCE(u.vfullname, '')) LIKE LOWER(CONCAT('%', :query, '%'))
               )
           )
+        )
       """, countQuery = """
       SELECT COUNT(r)
       FROM MasterRole r
@@ -49,6 +50,7 @@ public interface MasterRoleRepository extends JpaRepository<MasterRole, String> 
                   OR LOWER(COALESCE(u.vfullname, '')) LIKE LOWER(CONCAT('%', :query, '%'))
               )
           )
+        )
       """)
   Page<MasterRole> searchRoles(
       @Param("query") String query,

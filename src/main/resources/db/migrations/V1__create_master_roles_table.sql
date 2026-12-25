@@ -10,5 +10,9 @@ CREATE TABLE
       updated_by VARCHAR(100) NULL,
       updated_at TIMESTAMP
     WITH
-      TIME ZONE DEFAULT CURRENT_TIMESTAMP
+      TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+      deleted_by VARCHAR(100) NULL,
+      deleted_at TIMESTAMP
+    WITH
+      TIME ZONE NULL
   );
