@@ -14,6 +14,10 @@ CREATE TABLE
       updated_at TIMESTAMP
     WITH
       TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+      deleted_by VARCHAR(100) NULL,
+      deleted_at TIMESTAMP
+    WITH
+      TIME ZONE NULL,
       CONSTRAINT uk_sales_order_items_unit UNIQUE (vunit_id),
       CONSTRAINT fk_sales_order_items_order FOREIGN KEY (vsales_order_id) REFERENCES sales_orders (vsales_order_id) ON DELETE CASCADE,
       CONSTRAINT fk_sales_order_items_unit FOREIGN KEY (vunit_id) REFERENCES master_car_units (vunit_id),
@@ -45,6 +49,10 @@ CREATE TABLE
       updated_at TIMESTAMP
     WITH
       TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+      deleted_by VARCHAR(100) NULL,
+      deleted_at TIMESTAMP
+    WITH
+      TIME ZONE NULL,
       CONSTRAINT fk_sales_payments_order FOREIGN KEY (vsales_order_id) REFERENCES sales_orders (vsales_order_id) ON DELETE CASCADE,
       CONSTRAINT ck_sales_payments_amount CHECK (vamount > 0),
       CONSTRAINT ck_sales_payments_status CHECK (

@@ -30,6 +30,7 @@ spring:
     enabled: true
     locations: classpath:db/migrations
     lock-retry-count: 5
+    baseline-version: 0
 
 jwt:
   public:
