@@ -13,19 +13,19 @@ public interface MasterUserSettingRepository extends JpaRepository<MasterUserSet
   @Query("""
           SELECT us
           FROM MasterUserSetting us
-          WHERE us.masterUser.vuserid = :vuserid
-          ORDER BY us.vsettingkey ASC
+          WHERE us.masterUser.vuserId = :vuserId
+          ORDER BY us.vsettingKey ASC
       """)
-  List<MasterUserSetting> findAllByMasterUser_IdOrderByVsettingkeyAsc(
-      String vuserid);
+  List<MasterUserSetting> findAllByMasterUser_VuserIdOrderByVsettingKeyAsc(
+      String vuserId);
 
-  @Query("SELECT us FROM MasterUserSetting us WHERE us.masterUser.vuserid = :vuserid AND us.vsettingkey = :vsettingkey")
-  Optional<MasterUserSetting> findByMasterUser_IdAndVsettingkey(String vuserid, String vsettingkey);
+  @Query("SELECT us FROM MasterUserSetting us WHERE us.masterUser.vuserId = :vuserId AND us.vsettingKey = :vsettingkey")
+  Optional<MasterUserSetting> findByMasterUser_VuserIdAndVsettingKey(String vuserId, String vsettingkey);
 
-  @Query("SELECT CASE WHEN COUNT(us) > 0 THEN true ELSE false END FROM MasterUserSetting us WHERE us.masterUser.vuserid = :vuserid AND us.vsettingkey = :vsettingkey")
-  boolean existsByMasterUser_IdAndVsettingkey(String vuserid, String vsettingkey);
+  @Query("SELECT CASE WHEN COUNT(us) > 0 THEN true ELSE false END FROM MasterUserSetting us WHERE us.masterUser.vuserId = :vuserId AND us.vsettingKey = :vsettingkey")
+  boolean existsByMasterUser_VuserIdAndVsettingKey(String vuserId, String vsettingkey);
 
-  long deleteByMasterUser_VuseridAndVsettingkey(String vuserid, String vsettingkey);
+  long deleteByMasterUser_VuserIdAndVsettingKey(String vuserId, String vsettingkey);
 
-  void deleteAllByMasterUser_Vuserid(String vuserid);
+  void deleteAllByMasterUser_VuserId(String vuserId);
 }

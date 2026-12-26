@@ -65,7 +65,7 @@ public class JwtAuthenticationHandler {
     LOGGER.info("[GARASEKU LOG]: Start creating JWT");
     List<String> userRoles = user.getRoles()
         .stream()
-        .map(role -> role.getVrolename())
+        .map(role -> role.getVroleName())
         .collect(Collectors.toList());
 
     byte[] bytes = new byte[16];

@@ -1,8 +1,8 @@
 CREATE TABLE
   master_roles (
-    vroleid VARCHAR(50) PRIMARY KEY NOT NULL,
-    vrolename VARCHAR(100) NOT NULL UNIQUE,
-    vroledesc TEXT NULL,
+    vrole_id VARCHAR(50) PRIMARY KEY NOT NULL,
+    vrole_name VARCHAR(100) NOT NULL UNIQUE,
+    vrole_desc TEXT NULL,
     created_by VARCHAR(100) NULL,
     created_at TIMESTAMP
     WITH

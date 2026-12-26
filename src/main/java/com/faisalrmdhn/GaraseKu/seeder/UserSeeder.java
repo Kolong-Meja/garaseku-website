@@ -46,13 +46,13 @@ public class UserSeeder implements CommandLineRunner {
 
     if (masterUserRepository.count() == 0) {
       LocalDateTime now = LocalDateTime.now(APPLICATION_ZONE);
-      MasterRole defaultRole = masterRoleRepository.findByVrolenameIgnoreCase(DEFAULT_ROLE)
+      MasterRole defaultRole = masterRoleRepository.findByVroleNameIgnoreCase(DEFAULT_ROLE)
           .orElseGet(() -> createDefaultRole(now));
 
       MasterUser superAdmin = new MasterUser();
       superAdmin.setVusername("superadmin");
       superAdmin.setVemail("superadmin@example.com");
-      superAdmin.setVphonenumber("08123456789");
+      superAdmin.setVphoneNumber("08123456789");
       superAdmin.setVpassword(passwordEncoder.encode("password"));
       superAdmin.setVfullname("Super Admin");
       superAdmin.setRoles(new LinkedHashSet<>(Set.of(defaultRole)));
@@ -63,8 +63,8 @@ public class UserSeeder implements CommandLineRunner {
 
   private MasterRole createDefaultRole(LocalDateTime now) {
     MasterRole role = new MasterRole();
-    role.setVrolename(DEFAULT_ROLE);
-    role.setVroledesc("Default role for super admin");
+    role.setVroleName(DEFAULT_ROLE);
+    role.setVroleDesc("Default role for super admin");
     role.setCreatedBy("SYSTEM");
     role.setCreatedAt(now);
     return masterRoleRepository.save(role);

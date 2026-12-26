@@ -21,13 +21,13 @@ public interface MasterUserRepository extends JpaRepository<MasterUser, String> 
         AND (
           LOWER(u.vusername) LIKE LOWER(CONCAT('%', :query, '%'))
           OR LOWER(u.vemail) LIKE LOWER(CONCAT('%', :query, '%'))
-          OR LOWER(COALESCE(u.vphonenumber, '')) LIKE LOWER(CONCAT('%', :query, '%'))
+          OR LOWER(COALESCE(u.vphoneNumber, '')) LIKE LOWER(CONCAT('%', :query, '%'))
           OR LOWER(COALESCE(u.vfullname, '')) LIKE LOWER(CONCAT('%', :query, '%'))
           OR EXISTS (
               SELECT 1
               FROM u.roles r
-              WHERE LOWER(r.vrolename) LIKE LOWER(CONCAT('%', :query, '%'))
-                 OR LOWER(COALESCE(r.vroledesc, '')) LIKE LOWER(CONCAT('%', :query, '%'))
+              WHERE LOWER(r.vroleName) LIKE LOWER(CONCAT('%', :query, '%'))
+                 OR LOWER(COALESCE(r.vroleDesc, '')) LIKE LOWER(CONCAT('%', :query, '%'))
           )
         )
       """, countQuery = """
@@ -37,13 +37,13 @@ public interface MasterUserRepository extends JpaRepository<MasterUser, String> 
         AND (
           LOWER(u.vusername) LIKE LOWER(CONCAT('%', :query, '%'))
           OR LOWER(u.vemail) LIKE LOWER(CONCAT('%', :query, '%'))
-          OR LOWER(COALESCE(u.vphonenumber, '')) LIKE LOWER(CONCAT('%', :query, '%'))
+          OR LOWER(COALESCE(u.vphoneNumber, '')) LIKE LOWER(CONCAT('%', :query, '%'))
           OR LOWER(COALESCE(u.vfullname, '')) LIKE LOWER(CONCAT('%', :query, '%'))
           OR EXISTS (
               SELECT 1
               FROM u.roles r
-              WHERE LOWER(r.vrolename) LIKE LOWER(CONCAT('%', :query, '%'))
-                 OR LOWER(COALESCE(r.vroledesc, '')) LIKE LOWER(CONCAT('%', :query, '%'))
+              WHERE LOWER(r.vroleName) LIKE LOWER(CONCAT('%', :query, '%'))
+                 OR LOWER(COALESCE(r.vroleDesc, '')) LIKE LOWER(CONCAT('%', :query, '%'))
           )
         )
       """)
@@ -53,20 +53,20 @@ public interface MasterUserRepository extends JpaRepository<MasterUser, String> 
       SELECT DISTINCT u
       FROM MasterUser u
       LEFT JOIN FETCH u.roles
-      WHERE u.vuserid IN :userIds
+      WHERE u.vuserId IN :userIds
       """)
-  List<MasterUser> findAllWithRolesByVuseridIn(@Param("userIds") List<String> userIds);
+  List<MasterUser> findAllWithRolesByVuserIdIn(@Param("userIds") List<String> userIds);
 
-  @Query("SELECT u FROM MasterUser u WHERE u.vuserid = :vuserid")
-  Optional<MasterUser> findById(@Param("vuserid") String vuserid);
+  @Query("SELECT u FROM MasterUser u WHERE u.vuserId = :vuserId")
+  Optional<MasterUser> findById(@Param("vuserId") String vuserId);
 
   @EntityGraph(attributePaths = "settings")
-  @Query("SELECT u FROM MasterUser u WHERE u.vuserid = :vuserid")
-  Optional<MasterUser> findByIdWithSettings(@Param("vuserid") String vuserid);
+  @Query("SELECT u FROM MasterUser u WHERE u.vuserId = :vuserId")
+  Optional<MasterUser> findByIdWithSettings(@Param("vuserId") String vuserId);
 
   @EntityGraph(attributePaths = "roles")
-  @Query("SELECT u FROM MasterUser u WHERE u.vuserid = :vuserid")
-  Optional<MasterUser> findByIdWithRoles(@Param("vuserid") String vuserid);
+  @Query("SELECT u FROM MasterUser u WHERE u.vuserId = :vuserId")
+  Optional<MasterUser> findByIdWithRoles(@Param("vuserId") String vuserId);
 
   @Query("SELECT u FROM MasterUser u WHERE u.vusername = :vusername")
   Optional<MasterUser> findByVusername(@Param("vusername") String vusername);
@@ -79,7 +79,7 @@ public interface MasterUserRepository extends JpaRepository<MasterUser, String> 
   @Query("SELECT DISTINCT u FROM MasterUser u WHERE LOWER(u.vemail) = LOWER(:vemail)")
   Optional<MasterUser> findByVemailWithProfile(@Param("vemail") String vemail);
 
-  @Query("SELECT DISTINCT u FROM MasterUser u JOIN u.roles r WHERE LOWER(r.vrolename) = LOWER(:role)")
+  @Query("SELECT DISTINCT u FROM MasterUser u JOIN u.roles r WHERE LOWER(r.vroleName) = LOWER(:role)")
   List<MasterUser> findByRole(@Param("role") String role);
 
   @Query("SELECT u FROM MasterUser u WHERE LOWER(u.vfullname) LIKE LOWER(CONCAT('%', :vfullname, '%'))")

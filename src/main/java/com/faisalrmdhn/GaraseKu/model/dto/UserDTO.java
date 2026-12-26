@@ -26,13 +26,13 @@ public record UserDTO(String id,
   }
 
   public static final UserDTO fromObject(MasterUser masterUser) {
-    return new UserDTO(masterUser.getVuserid(), masterUser.getVusername(), masterUser.getVemail(),
-        masterUser.getVphonenumber(), masterUser.getVfullname(),
+    return new UserDTO(masterUser.getVuserId(), masterUser.getVusername(), masterUser.getVemail(),
+        masterUser.getVphoneNumber(), masterUser.getVfullname(),
         masterUser.getRoles().stream().map(RoleDTO::fromObjectWithoutUsers).toList());
   }
 
   public static final UserDTO fromObjectWithoutRoles(MasterUser masterUser) {
-    return new UserDTO(masterUser.getVuserid(), masterUser.getVusername(), masterUser.getVemail(),
-        masterUser.getVphonenumber(), masterUser.getVfullname(), null);
+    return new UserDTO(masterUser.getVuserId(), masterUser.getVusername(), masterUser.getVemail(),
+        masterUser.getVphoneNumber(), masterUser.getVfullname(), null);
   }
 }

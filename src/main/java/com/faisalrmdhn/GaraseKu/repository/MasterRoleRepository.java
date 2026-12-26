@@ -18,10 +18,10 @@ public interface MasterRoleRepository extends JpaRepository<MasterRole, String> 
       FROM MasterRole r
       WHERE r.deletedAt IS NULL
         AND (
-          LOWER(r.vrolename) LIKE LOWER(CONCAT('%', :query, '%'))
-          OR LOWER(COALESCE(r.vroledesc, '')) LIKE LOWER(CONCAT('%', :query, '%'))
+          LOWER(r.vroleName) LIKE LOWER(CONCAT('%', :query, '%'))
+          OR LOWER(COALESCE(r.vroleDesc, '')) LIKE LOWER(CONCAT('%', :query, '%'))
           OR EXISTS (
-              SELECT u.vuserid
+              SELECT u.vuserId
               FROM MasterUser u
               JOIN u.roles ur
               WHERE ur = r
@@ -37,10 +37,10 @@ public interface MasterRoleRepository extends JpaRepository<MasterRole, String> 
       FROM MasterRole r
       WHERE r.deletedAt IS NULL
         AND (
-          LOWER(r.vrolename) LIKE LOWER(CONCAT('%', :query, '%'))
-          OR LOWER(COALESCE(r.vroledesc, '')) LIKE LOWER(CONCAT('%', :query, '%'))
+          LOWER(r.vroleName) LIKE LOWER(CONCAT('%', :query, '%'))
+          OR LOWER(COALESCE(r.vroleDesc, '')) LIKE LOWER(CONCAT('%', :query, '%'))
           OR EXISTS (
-              SELECT u.vuserid
+              SELECT u.vuserId
               FROM MasterUser u
               JOIN u.roles ur
               WHERE ur = r
@@ -60,22 +60,22 @@ public interface MasterRoleRepository extends JpaRepository<MasterRole, String> 
           SELECT DISTINCT r
           FROM MasterRole r
           LEFT JOIN FETCH r.users
-          WHERE r.vroleid IN :roleIds
+          WHERE r.vroleId IN :roleIds
       """)
-  List<MasterRole> findAllWithUsersByVroleidIn(
+  List<MasterRole> findAllWithUsersByVroleIdIn(
       @Param("roleIds") Collection<String> roleIds);
 
-  @Query("SELECT r FROM MasterRole r WHERE r.vroleid = :vroleid")
-  Optional<MasterRole> findByVroleid(String vroleid);
+  @Query("SELECT r FROM MasterRole r WHERE r.vroleId = :vroleId")
+  Optional<MasterRole> findByVroleId(String vroleId);
 
-  @Query("SELECT r FROM MasterRole r LEFT JOIN FETCH r.users WHERE r.vroleid = :vroleid")
-  Optional<MasterRole> findByIdWithUsers(String vroleid);
+  @Query("SELECT r FROM MasterRole r LEFT JOIN FETCH r.users WHERE r.vroleId = :vroleId")
+  Optional<MasterRole> findByIdWithUsers(String vroleId);
 
-  @Query("SELECT r FROM MasterRole r LEFT JOIN FETCH r.users ORDER BY r.vrolename ASC")
-  List<MasterRole> findAllWithUsersByOrderByVrolenameAsc();
+  @Query("SELECT r FROM MasterRole r LEFT JOIN FETCH r.users ORDER BY r.vroleName ASC")
+  List<MasterRole> findAllWithUsersByOrderByVroleNameAsc();
 
-  @Query("SELECT r FROM MasterRole r WHERE LOWER(r.vrolename) = LOWER(:vrolename)")
-  Optional<MasterRole> findByVrolenameIgnoreCase(String vrolename);
+  @Query("SELECT r FROM MasterRole r WHERE LOWER(r.vroleName) = LOWER(:vroleName)")
+  Optional<MasterRole> findByVroleNameIgnoreCase(String vroleName);
 
   @Query("""
           SELECT DISTINCT r

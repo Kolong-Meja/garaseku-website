@@ -9,11 +9,11 @@ public record RoleDTO(String id, String name, String desc,
     @JsonInclude(JsonInclude.Include.NON_NULL) List<UserDTO> users) {
 
   public static RoleDTO fromObject(MasterRole masterRole) {
-    return new RoleDTO(masterRole.getVroleid(), masterRole.getVrolename(), masterRole.getVroledesc(),
+    return new RoleDTO(masterRole.getVroleId(), masterRole.getVroleName(), masterRole.getVroleDesc(),
         masterRole.getUsers().stream().map(UserDTO::fromObjectWithoutRoles).toList());
   }
 
   public static RoleDTO fromObjectWithoutUsers(MasterRole masterRole) {
-    return new RoleDTO(masterRole.getVroleid(), masterRole.getVrolename(), masterRole.getVroledesc(), null);
+    return new RoleDTO(masterRole.getVroleId(), masterRole.getVroleName(), masterRole.getVroleDesc(), null);
   }
 }

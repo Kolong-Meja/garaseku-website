@@ -24,10 +24,11 @@ import jakarta.persistence.JoinTable;
 import jakarta.persistence.ManyToMany;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
 
 @Entity
 @Table(name = "master_users", indexes = {
-    @Index(name = "idx_master_users_phone_number", columnList = "vphonenumber"),
+    @Index(name = "idx_master_users_phone_number", columnList = "vphone_number"),
     @Index(name = "idx_master_users_email", columnList = "vemail"),
     @Index(name = "idx_master_users_username", columnList = "vusername")
 })
@@ -35,8 +36,8 @@ public class MasterUser extends DefaultEntity implements UserDetails {
 
   @Id
   @Ulid
-  @Column(name = "vuserid", nullable = false, length = 50)
-  private String vuserid;
+  @Column(name = "vuser_id", nullable = false, length = 50)
+  private String vuserId;
 
   @Column(name = "vusername", nullable = false, unique = true, length = 100)
   private String vusername;
@@ -44,8 +45,8 @@ public class MasterUser extends DefaultEntity implements UserDetails {
   @Column(name = "vemail", nullable = false, unique = true, length = 100)
   private String vemail;
 
-  @Column(name = "vphonenumber", nullable = true, length = 20)
-  private String vphonenumber;
+  @Column(name = "vphone_number", nullable = true, length = 20)
+  private String vphoneNumber;
 
   @Column(name = "vpassword", nullable = false, length = 100)
   private String vpassword;
@@ -57,7 +58,7 @@ public class MasterUser extends DefaultEntity implements UserDetails {
       CascadeType.PERSIST,
       CascadeType.MERGE
   })
-  @JoinTable(name = "master_user_roles", joinColumns = @JoinColumn(name = "vuserid", referencedColumnName = "vuserid", nullable = false), inverseJoinColumns = @JoinColumn(name = "vroleid", referencedColumnName = "vroleid", nullable = false))
+  @JoinTable(name = "master_user_roles", joinColumns = @JoinColumn(name = "vuser_id", referencedColumnName = "vuser_id", nullable = false), inverseJoinColumns = @JoinColumn(name = "vrole_id", referencedColumnName = "vrole_id", nullable = false))
   private Set<MasterRole> roles = new LinkedHashSet<>();
 
   @OneToMany(mappedBy = "masterUser", fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)
@@ -66,12 +67,12 @@ public class MasterUser extends DefaultEntity implements UserDetails {
   public MasterUser() {
   }
 
-  public MasterUser(String vuserid, String vusername, String vemail, String vphonenumber,
+  public MasterUser(String vuserId, String vusername, String vemail, String vphoneNumber,
       String vpassword, String vfullname, Set<MasterRole> roles) {
-    this.vuserid = vuserid;
+    this.vuserId = vuserId;
     this.vusername = vusername;
     this.vemail = vemail;
-    this.vphonenumber = vphonenumber;
+    this.vphoneNumber = vphoneNumber;
     this.vpassword = vpassword;
     this.vfullname = vfullname;
     setRoles(roles);
@@ -79,24 +80,24 @@ public class MasterUser extends DefaultEntity implements UserDetails {
 
   public MasterUser(String createdBy, LocalDateTime createdAt, String updatedBy, LocalDateTime updatedAt,
       String deletedBy, LocalDateTime deletedAt,
-      String vuserid, String vusername, String vemail, String vphonenumber, String vpassword,
+      String vuserId, String vusername, String vemail, String vphoneNumber, String vpassword,
       String vfullname, Set<MasterRole> roles) {
     super(createdBy, createdAt, updatedBy, updatedAt, deletedBy, deletedAt);
-    this.vuserid = vuserid;
+    this.vuserId = vuserId;
     this.vusername = vusername;
     this.vemail = vemail;
-    this.vphonenumber = vphonenumber;
+    this.vphoneNumber = vphoneNumber;
     this.vpassword = vpassword;
     this.vfullname = vfullname;
     setRoles(roles);
   }
 
-  public String getVuserid() {
-    return vuserid;
+  public String getVuserId() {
+    return vuserId;
   }
 
-  public void setVuserid(String vuserid) {
-    this.vuserid = vuserid;
+  public void setVuserId(String vuserId) {
+    this.vuserId = vuserId;
   }
 
   public String getVusername() {
@@ -115,12 +116,12 @@ public class MasterUser extends DefaultEntity implements UserDetails {
     this.vemail = vemail;
   }
 
-  public String getVphonenumber() {
-    return vphonenumber;
+  public String getVphoneNumber() {
+    return vphoneNumber;
   }
 
-  public void setVphonenumber(String vphonenumber) {
-    this.vphonenumber = vphonenumber;
+  public void setVphoneNumber(String vphoneNumber) {
+    this.vphoneNumber = vphoneNumber;
   }
 
   public String getVpassword() {
@@ -144,7 +145,23 @@ public class MasterUser extends DefaultEntity implements UserDetails {
   }
 
   public void setRoles(Set<MasterRole> roles) {
-    this.roles = roles == null ? new LinkedHashSet<>() : roles;
+    this.roles.forEach(role -> role.getUsers().remove(this));
+    this.roles.clear();
+    if (roles != null) {
+      roles.forEach(this::addRole);
+    }
+  }
+
+  public void addRole(MasterRole role) {
+    if (role != null && roles.add(role)) {
+      role.getUsers().add(this);
+    }
+  }
+
+  public void removeRole(MasterRole role) {
+    if (role != null && roles.remove(role)) {
+      role.getUsers().remove(this);
+    }
   }
 
   public Set<MasterUserSetting> getSettings() {
@@ -152,6 +169,7 @@ public class MasterUser extends DefaultEntity implements UserDetails {
   }
 
   public void setSettings(Set<MasterUserSetting> settings) {
+    this.settings.forEach(setting -> setting.setMasterUser(null));
     this.settings.clear();
     if (settings != null) {
       settings.forEach(this::addSetting);
@@ -159,19 +177,21 @@ public class MasterUser extends DefaultEntity implements UserDetails {
   }
 
   public void addSetting(MasterUserSetting setting) {
-    settings.add(setting);
-    setting.setMasterUser(this);
+    if (setting != null && settings.add(setting) && setting.getMasterUser() != this) {
+      setting.setMasterUser(this);
+    }
   }
 
   public void removeSetting(MasterUserSetting setting) {
-    settings.remove(setting);
-    setting.setMasterUser(null);
+    if (setting != null && settings.remove(setting) && setting.getMasterUser() == this) {
+      setting.setMasterUser(null);
+    }
   }
 
   @Override
   public Collection<? extends GrantedAuthority> getAuthorities() {
     return roles.stream()
-        .map(role -> new SimpleGrantedAuthority("ROLE_" + role.getVrolename().toUpperCase()))
+        .map(role -> new SimpleGrantedAuthority("ROLE_" + role.getVroleName().toUpperCase()))
         .collect(Collectors.toSet());
   }
 

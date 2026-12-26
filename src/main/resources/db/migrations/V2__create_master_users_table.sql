@@ -1,9 +1,9 @@
 CREATE TABLE
   master_users (
-    vuserid VARCHAR(50) PRIMARY KEY NOT NULL,
+    vuser_id VARCHAR(50) PRIMARY KEY NOT NULL,
     vusername VARCHAR(100) NOT NULL UNIQUE,
     vemail VARCHAR(100) NOT NULL UNIQUE,
-    vphonenumber VARCHAR(20) NULL,
+    vphone_number VARCHAR(20) NULL,
     vpassword VARCHAR(100) NOT NULL,
     vfullname VARCHAR(150) NULL,
     created_by VARCHAR(100) NULL,
@@ -20,7 +20,7 @@ CREATE TABLE
       TIME ZONE NULL
   );
 
-CREATE INDEX idx_master_users_phone_number ON master_users (vphonenumber);
+CREATE INDEX idx_master_users_phone_number ON master_users (vphone_number);
 
 CREATE INDEX idx_master_users_email ON master_users (vemail);
 

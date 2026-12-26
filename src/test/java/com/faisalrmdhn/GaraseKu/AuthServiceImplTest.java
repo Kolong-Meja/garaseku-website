@@ -81,12 +81,12 @@ class AuthServiceImplTest {
     MasterRole userRole = new MasterRole("role-user", "user", "Default user", new LinkedHashSet<>());
     when(masterUserRepository.existsByVusernameIgnoreCase("faisal_dev")).thenReturn(false);
     when(masterUserRepository.existsByVemailIgnoreCase("faisal@garaseku.co.id")).thenReturn(false);
-    when(masterRoleRepository.findByVrolenameIgnoreCase("user")).thenReturn(Optional.of(userRole));
+    when(masterRoleRepository.findByVroleNameIgnoreCase("user")).thenReturn(Optional.of(userRole));
     when(passwordEncoder.encode("Strong123")).thenReturn("encoded-password");
     when(masterUserRepository.saveAndFlush(any(MasterUser.class)))
         .thenAnswer(invocation -> {
           MasterUser saved = invocation.getArgument(0);
-          saved.setVuserid("user-1");
+          saved.setVuserId("user-1");
           return saved;
         });
     when(jwtAuthenticationHandler.generateAccessToken(any(MasterUser.class))).thenReturn("access-token");
@@ -169,10 +169,10 @@ class AuthServiceImplTest {
     MasterRole role = new MasterRole(
         "role-user", "user", "Default user", new LinkedHashSet<>());
     MasterUser user = new MasterUser();
-    user.setVuserid("user-1");
+    user.setVuserId("user-1");
     user.setVusername("faisal_dev");
     user.setVemail("faisal@garaseku.co.id");
-    user.setVphonenumber("081234567890");
+    user.setVphoneNumber("081234567890");
     user.setVpassword("encoded-password");
     user.setVfullname("Faisal Ramadhan");
     user.setRoles(Set.of(role));

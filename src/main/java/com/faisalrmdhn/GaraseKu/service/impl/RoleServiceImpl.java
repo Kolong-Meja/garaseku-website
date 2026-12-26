@@ -45,8 +45,8 @@ public class RoleServiceImpl implements RoleService {
   private static final int MAX_PAGE_SIZE = 100;
 
   private static final Map<String, String> ROLE_SORT_FIELDS = Map.of(
-      "id", "vroleid",
-      "name", "vrolename",
+      "id", "vroleId",
+      "name", "vroleName",
       "createdAt", "createdAt",
       "updatedAt", "updatedAt");
 
@@ -79,10 +79,10 @@ public class RoleServiceImpl implements RoleService {
 
     List<String> roleIds = rolePage.getContent()
         .stream()
-        .map(MasterRole::getVroleid)
+        .map(MasterRole::getVroleId)
         .toList();
 
-    List<MasterRole> rolesWithUsers = masterRoleRepository.findAllWithUsersByVroleidIn(roleIds);
+    List<MasterRole> rolesWithUsers = masterRoleRepository.findAllWithUsersByVroleIdIn(roleIds);
     if (rolesWithUsers.isEmpty()) {
       LOGGER.info("No roles with users found");
       return PagingResponseHelper.response(
@@ -94,13 +94,13 @@ public class RoleServiceImpl implements RoleService {
     Map<String, MasterRole> rolesMap = rolesWithUsers
         .stream()
         .collect(Collectors.toMap(
-            MasterRole::getVroleid,
+            MasterRole::getVroleId,
             Function.identity()));
 
     List<RoleDTO> roles = rolePage.getContent()
         .stream()
         .map(role -> RoleDTO.fromObject(
-            rolesMap.get(role.getVroleid())))
+            rolesMap.get(role.getVroleId())))
         .toList();
 
     PaginationResponse<RoleDTO> paginationResponse = new PaginationResponse<>(
@@ -155,8 +155,8 @@ public class RoleServiceImpl implements RoleService {
     LocalDateTime now = LocalDateTime.now(APPLICATION_ZONE);
 
     MasterRole masterRole = new MasterRole();
-    masterRole.setVrolename(createRoleRequest.name());
-    masterRole.setVroledesc(createRoleRequest.desc());
+    masterRole.setVroleName(createRoleRequest.name());
+    masterRole.setVroleDesc(createRoleRequest.desc());
     masterRole.setCreatedBy(httpServletRequest.getUserPrincipal().getName());
     masterRole.setCreatedAt(now);
 
@@ -169,7 +169,7 @@ public class RoleServiceImpl implements RoleService {
           "Error occurred while creating role",
           Collections.emptyList());
     }
-    LOGGER.info("Role created successfully with ID: {}", masterRole.getVroleid());
+    LOGGER.info("Role created successfully with ID: {}", masterRole.getVroleId());
     return PagingResponseHelper.response(HttpStatus.CREATED, "Role created successfully", masterRole);
   }
 
@@ -186,8 +186,8 @@ public class RoleServiceImpl implements RoleService {
           Collections.emptyList());
     }
     MasterRole masterRole = role.get();
-    masterRole.setVrolename(updateRoleRequest.name());
-    masterRole.setVroledesc(updateRoleRequest.desc());
+    masterRole.setVroleName(updateRoleRequest.name());
+    masterRole.setVroleDesc(updateRoleRequest.desc());
     try {
       masterRoleRepository.saveAndFlush(masterRole);
     } catch (Exception e) {
@@ -197,7 +197,7 @@ public class RoleServiceImpl implements RoleService {
           "Error occurred while updating role",
           Collections.emptyList());
     }
-    LOGGER.info("Role updated successfully with ID: {}", masterRole.getVroleid());
+    LOGGER.info("Role updated successfully with ID: {}", masterRole.getVroleId());
     return PagingResponseHelper.response(HttpStatus.OK, "Role updated successfully", masterRole);
   }
 

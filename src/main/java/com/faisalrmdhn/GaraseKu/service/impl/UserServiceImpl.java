@@ -46,10 +46,10 @@ public class UserServiceImpl implements UserService {
   private static final int DEFAULT_SIZE = 10;
   private static final int MAX_PAGE_SIZE = 100;
   private static final Map<String, String> USER_SORT_FIELDS = Map.of(
-      "id", "vuserid",
+      "id", "vuserId",
       "username", "vusername",
       "email", "vemail",
-      "phoneNumber", "vphonenumber",
+      "phoneNumber", "vphoneNumber",
       "fullname", "vfullname");
 
   private final MasterUserRepository masterUserRepository;
@@ -83,17 +83,17 @@ public class UserServiceImpl implements UserService {
 
     List<String> userIds = userPage.getContent()
         .stream()
-        .map(MasterUser::getVuserid)
+        .map(MasterUser::getVuserId)
         .toList();
 
-    Map<String, MasterUser> usersMap = masterUserRepository.findAllWithRolesByVuseridIn(userIds)
+    Map<String, MasterUser> usersMap = masterUserRepository.findAllWithRolesByVuserIdIn(userIds)
         .stream()
-        .collect(Collectors.toMap(MasterUser::getVuserid, Function.identity()));
+        .collect(Collectors.toMap(MasterUser::getVuserId, Function.identity()));
 
     // urutan mengikuti userPage (sudah ter-sort & ter-paginate)
     List<UserDTO> users = userPage.getContent()
         .stream()
-        .map(user -> usersMap.get(user.getVuserid()))
+        .map(user -> usersMap.get(user.getVuserId()))
         .filter(Objects::nonNull)
         .map(UserDTO::fromObject)
         .toList();
@@ -231,7 +231,7 @@ public class UserServiceImpl implements UserService {
     MasterUser masterUser = new MasterUser();
     masterUser.setVusername(createUserRequest.username());
     masterUser.setVemail(createUserRequest.email());
-    masterUser.setVphonenumber(createUserRequest.phoneNumber());
+    masterUser.setVphoneNumber(createUserRequest.phoneNumber());
     masterUser.setVpassword(passwordEncoder.encode(createUserRequest.password()));
     masterUser.setVfullname(createUserRequest.fullname());
     masterUser.setCreatedAt(now);
@@ -247,7 +247,7 @@ public class UserServiceImpl implements UserService {
           Collections.emptyList());
     }
 
-    LOGGER.info("New user created successfully with ID: {}", masterUser.getVuserid());
+    LOGGER.info("New user created successfully with ID: {}", masterUser.getVuserId());
     return PagingResponseHelper.response(HttpStatus.CREATED, "New user created successfully",
         UserDTO.fromObject(masterUser));
   }
@@ -271,7 +271,7 @@ public class UserServiceImpl implements UserService {
     masterUser.setVusername(updateUserRequest.username());
     masterUser.setVfullname(updateUserRequest.fullname());
     masterUser.setVemail(updateUserRequest.email());
-    masterUser.setVphonenumber(updateUserRequest.phoneNumber());
+    masterUser.setVphoneNumber(updateUserRequest.phoneNumber());
     masterUser.setUpdatedAt(now);
     masterUser.setUpdatedBy(httpServletRequest.getUserPrincipal().getName());
 
@@ -285,7 +285,7 @@ public class UserServiceImpl implements UserService {
           Collections.emptyList());
     }
 
-    LOGGER.info("User updated successfully with ID: {}", masterUser.getVuserid());
+    LOGGER.info("User updated successfully with ID: {}", masterUser.getVuserId());
     return PagingResponseHelper.response(HttpStatus.OK, "User updated successfully", UserDTO.fromObject(masterUser));
   }
 
@@ -344,7 +344,7 @@ public class UserServiceImpl implements UserService {
           Collections.emptyList());
     }
 
-    LOGGER.info("User password updated successfully with ID: {}", masterUser.getVuserid());
+    LOGGER.info("User password updated successfully with ID: {}", masterUser.getVuserId());
     return PagingResponseHelper.response(HttpStatus.OK, "User password updated successfully",
         UserDTO.fromObject(masterUser));
   }

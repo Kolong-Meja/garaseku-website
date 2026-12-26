@@ -116,13 +116,13 @@ public class AuthServiceImpl implements AuthService {
     }
 
     LocalDateTime now = LocalDateTime.now(APPLICATION_ZONE);
-    MasterRole defaultRole = masterRoleRepository.findByVrolenameIgnoreCase(DEFAULT_ROLE)
+    MasterRole defaultRole = masterRoleRepository.findByVroleNameIgnoreCase(DEFAULT_ROLE)
         .orElseGet(() -> createDefaultRole(now));
 
     MasterUser user = new MasterUser();
     user.setVusername(username);
     user.setVemail(email);
-    user.setVphonenumber(registerRequest.phoneNumber().trim());
+    user.setVphoneNumber(registerRequest.phoneNumber().trim());
     user.setVpassword(passwordEncoder.encode(registerRequest.password()));
     user.setVfullname(registerRequest.fullname().trim());
     user.setRoles(new LinkedHashSet<>(Set.of(defaultRole)));
@@ -180,21 +180,21 @@ public class AuthServiceImpl implements AuthService {
 
   private AuthenticatedUserResponse toUserResponse(MasterUser user) {
     Set<String> roles = user.getRoles().stream()
-        .map(MasterRole::getVrolename)
+        .map(MasterRole::getVroleName)
         .collect(Collectors.toCollection(LinkedHashSet::new));
 
     Map<String, String> settings = user.getSettings().stream()
         .collect(Collectors.toMap(
-            setting -> setting.getVsettingkey(),
-            setting -> setting.getVsettingvalue(),
+            setting -> setting.getVsettingKey(),
+            setting -> setting.getVsettingValue(),
             (first, second) -> second,
             LinkedHashMap::new));
 
     return new AuthenticatedUserResponse(
-        user.getVuserid(),
+        user.getVuserId(),
         user.getVusername(),
         user.getVemail(),
-        user.getVphonenumber(),
+        user.getVphoneNumber(),
         user.getVfullname(),
         roles,
         settings);

@@ -17,54 +17,54 @@ import jakarta.persistence.UniqueConstraint;
 
 @Entity
 @Table(name = "master_user_settings", uniqueConstraints = {
-    @UniqueConstraint(name = "uk_master_user_settings_user_key", columnNames = { "vuserid", "vsettingkey" })
+    @UniqueConstraint(name = "uk_master_user_settings_user_key", columnNames = { "vuser_id", "vsetting_key" })
 }, indexes = {
-    @Index(name = "idx_master_user_settings_user", columnList = "vuserid"),
-    @Index(name = "idx_master_user_settings_key", columnList = "vsettingkey")
+    @Index(name = "idx_master_user_settings_user", columnList = "vuser_id"),
+    @Index(name = "idx_master_user_settings_key", columnList = "vsetting_key")
 })
 public class MasterUserSetting extends DefaultEntity {
   @Id
   @Ulid
-  @Column(name = "vusersettingid", nullable = false, length = 50)
-  private String vusersettingid;
+  @Column(name = "vusersetting_id", nullable = false, length = 50)
+  private String vusersettingId;
 
   @JsonIgnore
   @ManyToOne(fetch = FetchType.LAZY, optional = false)
-  @JoinColumn(name = "vuserid", referencedColumnName = "vuserid", nullable = false)
+  @JoinColumn(name = "vuser_id", referencedColumnName = "vuser_id", nullable = false)
   private MasterUser masterUser;
 
-  @Column(name = "vsettingkey", nullable = false, length = 100)
-  private String vsettingkey;
+  @Column(name = "vsetting_key", nullable = false, length = 100)
+  private String vsettingKey;
 
-  @Column(name = "vsettingvalue", nullable = false, length = 1000)
-  private String vsettingvalue;
+  @Column(name = "vsetting_value", nullable = false, length = 1000)
+  private String vsettingValue;
 
   public MasterUserSetting() {
   }
 
-  public MasterUserSetting(String vusersettingid, MasterUser masterUser, String vsettingkey, String vsettingvalue) {
-    this.vusersettingid = vusersettingid;
+  public MasterUserSetting(String vusersettingId, MasterUser masterUser, String vsettingKey, String vsettingValue) {
+    this.vusersettingId = vusersettingId;
     this.masterUser = masterUser;
-    this.vsettingkey = vsettingkey;
-    this.vsettingvalue = vsettingvalue;
+    this.vsettingKey = vsettingKey;
+    this.vsettingValue = vsettingValue;
   }
 
   public MasterUserSetting(String createdBy, LocalDateTime createdAt, String updatedBy, LocalDateTime updatedAt,
       String deletedBy, LocalDateTime deletedAt,
-      String vusersettingid, MasterUser masterUser, String vsettingkey, String vsettingvalue) {
+      String vusersettingId, MasterUser masterUser, String vsettingKey, String vsettingValue) {
     super(createdBy, createdAt, updatedBy, updatedAt, deletedBy, deletedAt);
-    this.vusersettingid = vusersettingid;
+    this.vusersettingId = vusersettingId;
     this.masterUser = masterUser;
-    this.vsettingkey = vsettingkey;
-    this.vsettingvalue = vsettingvalue;
+    this.vsettingKey = vsettingKey;
+    this.vsettingValue = vsettingValue;
   }
 
-  public String getVusersettingid() {
-    return vusersettingid;
+  public String getVusersettingId() {
+    return vusersettingId;
   }
 
-  public void setVusersettingid(String vusersettingid) {
-    this.vusersettingid = vusersettingid;
+  public void setVusersettingId(String vusersettingId) {
+    this.vusersettingId = vusersettingId;
   }
 
   public MasterUser getMasterUser() {
@@ -73,21 +73,24 @@ public class MasterUserSetting extends DefaultEntity {
 
   public void setMasterUser(MasterUser masterUser) {
     this.masterUser = masterUser;
+    if (masterUser != null && !masterUser.getSettings().contains(this)) {
+      masterUser.getSettings().add(this);
+    }
   }
 
-  public String getVsettingkey() {
-    return vsettingkey;
+  public String getVsettingKey() {
+    return vsettingKey;
   }
 
-  public void setVsettingkey(String vsettingkey) {
-    this.vsettingkey = vsettingkey;
+  public void setVsettingKey(String vsettingKey) {
+    this.vsettingKey = vsettingKey;
   }
 
-  public String getVsettingvalue() {
-    return vsettingvalue;
+  public String getVsettingValue() {
+    return vsettingValue;
   }
 
-  public void setVsettingvalue(String vsettingvalue) {
-    this.vsettingvalue = vsettingvalue;
+  public void setVsettingValue(String vsettingValue) {
+    this.vsettingValue = vsettingValue;
   }
 }

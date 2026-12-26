@@ -1,6 +1,7 @@
 package com.faisalrmdhn.GaraseKu.model.entity;
 
 import java.time.LocalDateTime;
+import java.util.LinkedHashSet;
 import java.util.Set;
 
 import com.faisalrmdhn.GaraseKu.util.Ulid;
@@ -16,68 +17,68 @@ import jakarta.persistence.Table;
 
 @Entity
 @Table(name = "master_roles", indexes = {
-    @Index(name = "idx_master_roles_name", columnList = "vrolename")
+    @Index(name = "idx_master_roles_name", columnList = "vrole_name")
 })
 public class MasterRole extends DefaultEntity {
   @Id
   @Ulid
-  @Column(name = "vroleid", nullable = false, length = 50)
-  private String vroleid;
+  @Column(name = "vrole_id", nullable = false, length = 50)
+  private String vroleId;
 
-  @Column(name = "vrolename", nullable = false, length = 100)
-  private String vrolename;
+  @Column(name = "vrole_name", nullable = false, length = 100)
+  private String vroleName;
 
-  @Column(name = "vroledesc", nullable = true)
-  private String vroledesc;
+  @Column(name = "vrole_desc", nullable = true)
+  private String vroleDesc;
 
   @ManyToMany(fetch = FetchType.LAZY, cascade = {
       CascadeType.PERSIST,
       CascadeType.MERGE
   }, mappedBy = "roles")
-  private Set<MasterUser> users;
+  private Set<MasterUser> users = new LinkedHashSet<>();
 
   public MasterRole() {
   }
 
-  public MasterRole(String vroleid, String vrolename, String vroledesc, Set<MasterUser> users) {
-    this.vroleid = vroleid;
-    this.vrolename = vrolename;
-    this.vroledesc = vroledesc;
-    this.users = users;
+  public MasterRole(String vroleId, String vroleName, String vroleDesc, Set<MasterUser> users) {
+    this.vroleId = vroleId;
+    this.vroleName = vroleName;
+    this.vroleDesc = vroleDesc;
+    setUsers(users);
   }
 
   public MasterRole(String createdBy, LocalDateTime createdAt, String updatedBy, LocalDateTime updatedAt,
       String deletedBy, LocalDateTime deletedAt,
-      String vroleid, String vrolename, String vroledesc, Set<MasterUser> users) {
+      String vroleId, String vroleName, String vroleDesc, Set<MasterUser> users) {
     super(createdBy, createdAt, updatedBy, updatedAt, deletedBy, deletedAt);
-    this.vroleid = vroleid;
-    this.vrolename = vrolename;
-    this.vroledesc = vroledesc;
-    this.users = users;
+    this.vroleId = vroleId;
+    this.vroleName = vroleName;
+    this.vroleDesc = vroleDesc;
+    setUsers(users);
   }
 
-  public String getVroleid() {
-    return vroleid;
+  public String getVroleId() {
+    return vroleId;
   }
 
-  public void setVroleid(String vroleid) {
-    this.vroleid = vroleid;
+  public void setVroleId(String vroleId) {
+    this.vroleId = vroleId;
   }
 
-  public String getVrolename() {
-    return vrolename;
+  public String getVroleName() {
+    return vroleName;
   }
 
-  public void setVrolename(String vrolename) {
-    this.vrolename = vrolename;
+  public void setVroleName(String vroleName) {
+    this.vroleName = vroleName;
   }
 
-  public String getVroledesc() {
-    return vroledesc;
+  public String getVroleDesc() {
+    return vroleDesc;
   }
 
-  public void setVroledesc(String vroledesc) {
-    this.vroledesc = vroledesc;
+  public void setVroleDesc(String vroleDesc) {
+    this.vroleDesc = vroleDesc;
   }
 
   public Set<MasterUser> getUsers() {
@@ -85,7 +86,20 @@ public class MasterRole extends DefaultEntity {
   }
 
   public void setUsers(Set<MasterUser> users) {
-    this.users = users;
+    this.users = users == null ? new LinkedHashSet<>() : users;
+  }
+
+  public void addUser(MasterUser user) {
+    if (user != null && users.add(user) && !user.getRoles().contains(this)) {
+      user.getRoles().add(this);
+    }
+
+  }
+
+  public void removeUser(MasterUser user) {
+    if (user != null && users.remove(user)) {
+      user.getRoles().remove(this);
+    }
   }
 
 }
