@@ -27,7 +27,6 @@ import com.faisalrmdhn.GaraseKu.model.dto.payloads.car_brands.UpdateCarBrandRequ
 import com.faisalrmdhn.GaraseKu.model.dto.responses.ApiResponse;
 import com.faisalrmdhn.GaraseKu.model.dto.responses.PaginationResponse;
 import com.faisalrmdhn.GaraseKu.model.entity.MasterCarBrand;
-import com.faisalrmdhn.GaraseKu.model.entity.MasterRole;
 import com.faisalrmdhn.GaraseKu.repository.MasterCarBrandRepository;
 import com.faisalrmdhn.GaraseKu.service.CarBrandService;
 import com.faisalrmdhn.GaraseKu.util.PagingResponseHelper;
