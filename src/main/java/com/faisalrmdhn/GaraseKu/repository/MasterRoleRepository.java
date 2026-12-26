@@ -86,7 +86,7 @@ public interface MasterRoleRepository extends JpaRepository<MasterRole, String> 
   List<MasterRole> findByUsers_VusernameIgnoreCase(
       @Param("username") String username);
 
-  boolean existsByVrolenameIgnoreCase(String vrolename);
+  boolean existsByVroleNameIgnoreCase(String vroleName);
 
   @Query("SELECT COUNT(r) FROM MasterRole r")
   long countAll();

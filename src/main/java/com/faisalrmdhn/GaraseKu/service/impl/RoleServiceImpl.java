@@ -262,7 +262,7 @@ public class RoleServiceImpl implements RoleService {
 
     String sortField = ROLE_SORT_FIELDS.getOrDefault(
         paginationRequest.sortField() == null ? "name" : paginationRequest.sortField(),
-        "vrolename");
+        "vroleName");
 
     Sort.Direction direction = paginationRequest.direction() == null ? Sort.Direction.ASC
         : "desc".equalsIgnoreCase(paginationRequest.direction()) ? Sort.Direction.DESC : Sort.Direction.ASC;
